@@ -49,10 +49,6 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     container: fedora:latest
-    # The .deb is built and tested on every push; the spec file has never
-    # been through rpmbuild. A bad spec should show up as a failed job,
-    # not hold back a release whose other packages are fine.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - name: Install the build tools
@@ -86,15 +82,21 @@ jobs:
       - name: Make the source tarball
         run: |
           VERSION=${GITHUB_REF_NAME#v}
+          # Build it outside the tree. Writing the archive into the very
+          # directory being archived changes that directory while tar is
+          # reading it, and tar exits 1 with "file changed as we read it".
           tar --transform "s,^\.,tuckbox-$VERSION," \
               --exclude=.git --exclude=artifacts --exclude=dist \
-              -czf tuckbox-$VERSION.tar.gz .
+              -czf "$RUNNER_TEMP/tuckbox-$VERSION.tar.gz" .
+          mv "$RUNNER_TEMP/tuckbox-$VERSION.tar.gz" .
+          tar tzf "tuckbox-$VERSION.tar.gz" >/dev/null
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             artifacts/deb/*.deb
             artifacts/rpm/*.rpm
             tuckbox-*.tar.gz
-          # So a missing .rpm is a gap in the release, not a failure.
-          fail_on_unmatched_files: false
+          # Every package named here must exist. A release quietly
+          # missing one is worse than a run that fails and says so.
+          fail_on_unmatched_files: true
           generate_release_notes: true
