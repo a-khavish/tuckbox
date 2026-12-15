@@ -4,10 +4,14 @@ The text lives here rather than in ui_manager so that it reads as prose
 while you write it, and so a change to the wording never risks the
 widget code around it. Each section is a heading and a list of blocks:
 
-    ("p",    "a paragraph")
-    ("list", ["a point", "another point"])
-    ("rows", [("the thing", "what it does")])
-    ("tip",  "something worth setting apart")
+    ("p",     "a paragraph")
+    ("list",  ["a point", "another point"])
+    ("rows",  [("the thing", "what it does")])
+    ("tip",   "something worth setting apart")
+    ("image", ("file.png", "the caption under it"))
+
+Images name a file in assets/manual/. A missing one is skipped rather
+than raising, so a trimmed-down install still shows the text.
 
 Anything rendered through Pango needs escaping, which render() handles;
 write plain text here, no markup.
@@ -35,6 +39,9 @@ SECTIONS: list[tuple[str, list[tuple[str, object]]]] = [
              "add and organise things. The other is the picker, the "
              "small search box that the shortcut opens. You will spend "
              "almost all your time in the picker and hardly any here."),
+            ("image", ("library.png",
+                       "The library window: your types on the left, your "
+                       "entries in the middle, the editor on the right.")),
         ],
     ),
     (
@@ -86,6 +93,10 @@ SECTIONS: list[tuple[str, list[tuple[str, object]]]] = [
                  "description, a preview of the content, and the "
                  "keywords, separated by dots."),
             ]),
+            ("image", ("picker-search.png",
+                       "The picker, part-way through a search. Type chips "
+                       "across the top, where-to-look buttons below them, "
+                       "results underneath.")),
             ("p", "Keys, while the picker is open:"),
             ("rows", [
                 ("Enter", "Copy the highlighted entry and close."),
@@ -199,6 +210,8 @@ SECTIONS: list[tuple[str, list[tuple[str, object]]]] = [
                  "Save writes your changes. Revert throws them away and "
                  "puts the fields back to what was last saved."),
             ]),
+            ("image", ("editor.png",
+                       "The editor, with a command entry open.")),
             ("tip",
              "If you start editing something and then click away — to "
              "another entry, another type, or Preferences — Tuckbox stops "
@@ -315,6 +328,9 @@ SECTIONS: list[tuple[str, list[tuple[str, object]]]] = [
     (
         "Every setting in Preferences",
         [
+            ("image", ("preferences.png",
+                       "Preferences. Everything saves as you change it — "
+                       "there is no save button and nothing to confirm.")),
             ("rows", [
                 ("Key that opens the picker",
                  "The shortcut. None is set until you choose one. Click "

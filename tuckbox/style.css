@@ -1170,3 +1170,19 @@ entry.field-warn:focus-visible {
 .manual .section-head {
   margin-top: 10px;
 }
+
+.manual .manual-shot {
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.manual .manual-picture {
+  border: 1px solid #2b3b4d;
+  border-radius: 8px;
+}
+
+.manual .manual-caption {
+  color: #8b97a6;
+  font-size: 12px;
+  font-style: italic;
+}

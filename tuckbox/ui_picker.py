@@ -137,13 +137,18 @@ class PickerWindow(Gtk.ApplicationWindow):
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         column.add_css_class("filter-bars")
 
-        scroller = Gtk.ScrolledWindow()
-        scroller.set_policy(Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.NEVER)
-        scroller.add_css_class("filter-bar")
-        self.filter_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,
-                                  spacing=8)
-        scroller.set_child(self.filter_box)
-        column.append(scroller)
+        # A FlowBox, not a scrolling row: past five or six types the row
+        # runs off the edge, and a row that scrolls with no scrollbar hides
+        # types where nobody will look for them. Wrapping costs a little
+        # height and keeps every type visible.
+        self.filter_box = Gtk.FlowBox()
+        self.filter_box.set_selection_mode(Gtk.SelectionMode.NONE)
+        self.filter_box.set_homogeneous(False)
+        self.filter_box.set_max_children_per_line(30)
+        self.filter_box.set_row_spacing(8)
+        self.filter_box.set_column_spacing(8)
+        self.filter_box.add_css_class("filter-bar")
+        column.append(self.filter_box)
 
         scope = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         scope.add_css_class("scope-bar")

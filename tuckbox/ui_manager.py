@@ -2206,6 +2206,7 @@ class ManagerWindow(Gtk.ApplicationWindow):
         reaches Pango is escaped, because the text is prose and prose
         contains ampersands.
         """
+        import pathlib
         from html import escape
 
         from . import manual
@@ -2259,6 +2260,30 @@ class ManagerWindow(Gtk.ApplicationWindow):
                 elif kind == "list":
                     for item in content:  # type: ignore[union-attr]
                         page.append(body(f"•  {item}"))
+                elif kind == "image":
+                    name, caption = content  # type: ignore[misc]
+                    shot = (pathlib.Path(manual.__file__).parent
+                            / "assets" / "manual" / name)
+                    if not shot.exists():
+                        continue
+                    frame = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
+                                    spacing=6)
+                    frame.add_css_class("manual-shot")
+                    frame.set_halign(Gtk.Align.START)
+                    picture = Gtk.Picture.new_for_filename(str(shot))
+                    picture.set_can_shrink(True)
+                    picture.set_content_fit(Gtk.ContentFit.CONTAIN)
+                    # Its own height, not the scroller's: without this a
+                    # Picture in a vertical box collapses to nothing.
+                    picture.set_size_request(-1, 430)
+                    picture.add_css_class("manual-picture")
+                    frame.append(picture)
+                    if caption:
+                        text = body(caption)
+                        text.remove_css_class("manual-body")
+                        text.add_css_class("manual-caption")
+                        frame.append(text)
+                    page.append(frame)
                 elif kind == "rows":
                     grid = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
                                    spacing=8)

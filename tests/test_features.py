@@ -1112,7 +1112,7 @@ class TestManualContent(unittest.TestCase):
             self.assertTrue(blocks, f"{heading!r} is empty")
 
     def test_every_block_is_a_kind_the_renderer_knows(self):
-        known = {"p", "list", "rows", "tip"}
+        known = {"p", "list", "rows", "tip", "image"}
         for heading, blocks in self.manual.SECTIONS:
             for kind, _content in blocks:
                 self.assertIn(kind, known, f"{heading}: unknown block {kind}")
@@ -1133,12 +1133,35 @@ class TestManualContent(unittest.TestCase):
         """render() escapes, so raw tags here would show up literally."""
         for heading, blocks in self.manual.SECTIONS:
             for kind, content in blocks:
+                if kind == "image":
+                    continue
                 texts = ([content] if isinstance(content, str)
                          else [t for pair in content for t in pair]
                          if kind == "rows" else list(content))
                 for text in texts:
                     self.assertNotIn("<b>", text, f"{heading}: markup in text")
                     self.assertNotIn("</", text, f"{heading}: markup in text")
+
+    def test_every_picture_the_manual_names_is_actually_shipped(self):
+        """A missing file is skipped silently, so nothing else catches it."""
+        import pathlib as _p
+
+        assets = _p.Path(self.manual.__file__).parent / "assets" / "manual"
+        named = [content[0]
+                 for _heading, blocks in self.manual.SECTIONS
+                 for kind, content in blocks if kind == "image"]
+        self.assertTrue(named, "the manual has no pictures at all")
+        for name in named:
+            self.assertTrue((assets / name).is_file(),
+                            f"manual names {name}, which is not in assets")
+
+    def test_pictures_carry_a_caption(self):
+        for _heading, blocks in self.manual.SECTIONS:
+            for kind, content in blocks:
+                if kind != "image":
+                    continue
+                name, caption = content
+                self.assertTrue(caption.strip(), f"{name} has no caption")
 
     def test_the_manual_documents_every_setting_that_exists(self):
         """The thing most likely to rot: a setting added and not written up.

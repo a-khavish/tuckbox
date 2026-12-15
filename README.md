@@ -10,7 +10,19 @@ Enter. It's on your clipboard. Paste it.
 
 ![Version](https://img.shields.io/badge/version-1.0.0-4682b4)
 ![Platform](https://img.shields.io/badge/platform-Linux-informational)
+![Desktop](https://img.shields.io/badge/desktop-Wayland%20%7C%20X11-informational)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
+
+<p align="center">
+  <img src="docs/screenshots/picker-search.png"
+       alt="The Tuckbox picker, part-way through a search for 'address'"
+       width="720">
+</p>
+
+<p align="center">
+  <em>Press your shortcut anywhere. Type. Press Enter. It's on your
+  clipboard.</em>
+</p>
 
 ---
 
@@ -151,6 +163,10 @@ filters, your results.
 
 ### Searching
 
+<img src="docs/screenshots/picker-open.png"
+     alt="The picker when it first opens, showing all entries"
+     width="700">
+
 Type anything. Results narrow as you type. **A whole phrase works as well as
 a single word** — spaces are part of what you're searching for, not a
 separator, so `invoice footer note` is one search and not three.
@@ -197,7 +213,11 @@ in there by accident.
 The main window, in three columns: types on the left, your entries in the
 middle, the editor on the right.
 
+![The Tuckbox library window](docs/screenshots/library.png)
+
 ### The editor fields
+
+![The entry editor](docs/screenshots/editor.png)
 
 | Field | What it's for |
 |---|---|
@@ -340,7 +360,10 @@ entries.
 
 ## Settings
 
-Everything in **Preferences**, in order.
+![Preferences](docs/screenshots/preferences.png)
+
+Everything in **Preferences**, in order. Changes save as you make them —
+there is no save button and nothing to confirm.
 
 | Setting | What it does |
 |---|---|
@@ -358,7 +381,10 @@ Everything in **Preferences**, in order.
 | **Keep my library** | Next to Uninstall. Ticked, your entries are backed up and left behind. |
 | **Uninstall Tuckbox** | Removes the app, launcher, icon and startup entry. |
 
-There's a full copy of this inside the app — **Manual** in the sidebar.
+There's a full copy of all of this inside the app — **Manual** in the
+sidebar — so you never have to come back here to look something up.
+
+![The in-app manual](docs/screenshots/manual.png)
 
 ---
 
