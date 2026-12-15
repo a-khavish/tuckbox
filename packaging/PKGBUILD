@@ -1,0 +1,55 @@
+# Maintainer: Khavish Auckaloo <301292531+a-khavish@users.noreply.github.com>
+pkgname=tuckbox
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Searchable snippet library with a global hotkey picker"
+arch=('any')
+url="https://github.com/a-khavish/tuckbox"
+license=('MIT')
+depends=('python' 'python-gobject' 'gtk4')
+optdepends=(
+  'wl-clipboard: clipboard support on Wayland'
+  'xclip: clipboard support on X11'
+  'python-openpyxl: importing .xlsx spreadsheets'
+  'libnotify: desktop notifications'
+  'ydotool: automatic pasting on GNOME and KDE'
+  'wtype: automatic pasting on wlroots compositors'
+  'xdotool: automatic pasting on X11'
+)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  local site
+  site=$(python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+
+  install -d "$pkgdir$site"
+  cp -r tuckbox "$pkgdir$site/tuckbox"
+  find "$pkgdir$site/tuckbox" -name '__pycache__' -prune -exec rm -rf {} + || true
+
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/tuckbox" <<'LAUNCH'
+#!/usr/bin/env python3
+import sys
+from tuckbox.cli import main
+sys.exit(main())
+LAUNCH
+
+  install -Dm644 packaging/io.tuckbox.Tuckbox.desktop \
+    "$pkgdir/usr/share/applications/io.tuckbox.Tuckbox.desktop"
+  sed -i 's|^Exec=.*|Exec=tuckbox manage|' \
+    "$pkgdir/usr/share/applications/io.tuckbox.Tuckbox.desktop"
+
+  PYTHONPATH="$PWD" python - \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.tuckbox.Tuckbox.svg" <<'ICON'
+import os, sys
+os.makedirs(os.path.dirname(sys.argv[1]), exist_ok=True)
+from tuckbox import integration
+with open(sys.argv[1], "w") as fh:
+    fh.write(integration.ICON_SVG)
+ICON
+
+  # Tells the in-app uninstaller to point at pacman instead of pip.
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/tuckbox/install-method" <<< "arch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

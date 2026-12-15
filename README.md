@@ -88,6 +88,34 @@ setup on Wayland, which the installer handles and explains.
 
 ## Installing
 
+### Ubuntu and Debian
+
+Download `tuckbox_1.0.0_all.deb` from the
+[latest release](https://github.com/a-khavish/tuckbox/releases/latest),
+then:
+
+```bash
+sudo apt install ./tuckbox_1.0.0_all.deb
+```
+
+`apt install ./file.deb` rather than `dpkg -i` so the dependencies come
+with it. Then run `tuckbox setup` once to pick your shortcut and turn on
+the optional extras.
+
+### Fedora
+
+```bash
+sudo dnf install ./tuckbox-1.0.0-1.noarch.rpm
+```
+
+### Arch
+
+```bash
+makepkg -si   # from packaging/PKGBUILD
+```
+
+### Any distribution, from source
+
 You need three commands. Copy them one at a time into a terminal.
 
 ```bash
@@ -96,7 +124,7 @@ cd tuckbox
 ./setup.py
 ```
 
-That's it. The installer asks a few plain-language questions along the way,
+Works on any distribution. The installer asks a few plain-language questions along the way,
 and every one of them has a sensible default — if you are not sure, press
 Enter.
 

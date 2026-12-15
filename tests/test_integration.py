@@ -325,7 +325,14 @@ class TestPackageRemoval(unittest.TestCase):
             calls.append(cmd)
             return results[min(len(calls) - 1, len(results) - 1)]
 
-        with mock.patch("subprocess.run", side_effect=fake):
+        # These cover the pip path. Without pinning the marker somewhere
+        # that does not exist, the result depends on whether the machine
+        # running the tests happens to have the .deb installed.
+        import pathlib as _p
+
+        with mock.patch.object(integration, "SYSTEM_MARKER",
+                               _p.Path("/nonexistent/tuckbox/marker")), \
+             mock.patch("subprocess.run", side_effect=fake):
             ok, message = integration.remove_package_now()
         return ok, message, calls
 
@@ -455,3 +462,60 @@ class TestDesktopShortcut(IntegrationBase):
         integration.install_desktop_entry()
         blob = " ".join(what for what, _ in integration.desktop_report())
         self.assertIn("icon on your desktop", blob)
+
+
+class TestSystemPackageDetection(unittest.TestCase):
+    """A .deb is apt's to remove, not pip's."""
+
+    def setUp(self):
+        from tuckbox import integration
+        self.integration = integration
+
+    def _marker(self, text):
+        import pathlib
+        import tempfile
+        tmp = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False)
+        tmp.write(text)
+        tmp.close()
+        return mock.patch.object(self.integration, "SYSTEM_MARKER",
+                                 pathlib.Path(tmp.name))
+
+    def test_a_deb_install_is_recognised(self):
+        with self._marker("deb\n"):
+            self.assertEqual(self.integration.system_package(), "deb")
+            self.assertIn("apt remove",
+                          self.integration.system_remove_command())
+
+    def test_rpm_and_arch_name_their_own_tools(self):
+        with self._marker("rpm"):
+            self.assertIn("dnf remove",
+                          self.integration.system_remove_command())
+        with self._marker("arch"):
+            self.assertIn("pacman -R",
+                          self.integration.system_remove_command())
+
+    def test_no_marker_means_a_pip_install(self):
+        import pathlib
+        with mock.patch.object(self.integration, "SYSTEM_MARKER",
+                               pathlib.Path("/nonexistent/tuckbox/marker")):
+            self.assertIsNone(self.integration.system_package())
+            self.assertIsNone(self.integration.system_remove_command())
+
+    def test_an_unknown_marker_is_ignored(self):
+        with self._marker("snap"):
+            self.assertIsNone(self.integration.system_package())
+
+    def test_removal_refuses_and_names_the_right_command(self):
+        with self._marker("deb"):
+            ok, message = self.integration.remove_package_now()
+        self.assertFalse(ok)
+        self.assertIn("sudo apt remove tuckbox", message)
+
+    def test_removal_still_tries_pip_without_a_marker(self):
+        import pathlib
+        with mock.patch.object(self.integration, "SYSTEM_MARKER",
+                               pathlib.Path("/nonexistent/marker")), \
+             mock.patch.object(self.integration, "_pip_uninstall_attempts",
+                               return_value=[]):
+            ok, _message = self.integration.remove_package_now()
+        self.assertFalse(ok)

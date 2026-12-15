@@ -1,0 +1,94 @@
+# Build the packages and attach them to the release.
+#
+# Push a tag and this does the rest:
+#
+#     git tag -a v1.0.1 -m "Tuckbox 1.0.1"
+#     git push origin v1.0.1
+#
+# The release appears with the .deb, the .rpm and the source tarball on
+# it. Nothing is built by hand, so nothing can be built differently by
+# hand next time.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the test suite
+        run: python3 -m unittest discover -s tests -v
+
+  deb:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the .deb
+        run: bash packaging/build-deb.sh
+      - name: Check it unpacks and declares what it should
+        run: |
+          dpkg-deb -I dist/*.deb
+          dpkg-deb -c dist/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb
+
+  rpm:
+    needs: test
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the build tools
+        run: dnf install -y rpm-build python3-devel tar gzip
+      - name: Build the .rpm
+        run: |
+          VERSION=$(sed -n 's/^__version__ *= *"\(.*\)"/\1/p' \
+                    tuckbox/__init__.py)
+          mkdir -p ~/rpmbuild/SOURCES
+          # The spec unpacks a tarball named for the tag, so make one
+          # that matches rather than teaching the spec about git.
+          tar --transform "s,^\.,tuckbox-$VERSION," \
+              --exclude=.git --exclude=dist \
+              -czf ~/rpmbuild/SOURCES/tuckbox-$VERSION.tar.gz .
+          rpmbuild -bb packaging/tuckbox.spec
+          mkdir -p dist && cp ~/rpmbuild/RPMS/noarch/*.rpm dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: dist/*.rpm
+
+  publish:
+    needs: [deb, rpm]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Make the source tarball
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          tar --transform "s,^\.,tuckbox-$VERSION," \
+              --exclude=.git --exclude=artifacts --exclude=dist \
+              -czf tuckbox-$VERSION.tar.gz .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/deb/*.deb
+            artifacts/rpm/*.rpm
+            tuckbox-*.tar.gz
+          generate_release_notes: true

@@ -815,6 +815,33 @@ def _pip_uninstall_attempts() -> list[list[str]]:
     return attempts
 
 
+# Written by the .deb, .rpm and PKGBUILD builds. A system package is
+# owned by the system package manager, and pip has no idea it exists —
+# without this the uninstaller would flail at it and report a confusing
+# failure instead of naming the one command that works.
+SYSTEM_MARKER = Path("/usr/share/tuckbox/install-method")
+
+_SYSTEM_REMOVE = {
+    "deb": "sudo apt remove tuckbox",
+    "rpm": "sudo dnf remove tuckbox",
+    "arch": "sudo pacman -R tuckbox",
+}
+
+
+def system_package() -> str | None:
+    """Which distribution package installed this, if one did."""
+    try:
+        method = SYSTEM_MARKER.read_text().strip().lower()
+    except OSError:
+        return None
+    return method if method in _SYSTEM_REMOVE else None
+
+
+def system_remove_command() -> str | None:
+    kind = system_package()
+    return _SYSTEM_REMOVE.get(kind) if kind else None
+
+
 def remove_package_now() -> tuple[bool, str]:
     """Uninstall the package while we are still running.
 
@@ -823,6 +850,12 @@ def remove_package_now() -> tuple[bool, str]:
     on disk. Doing it here rather than in a detached helper means the
     result can actually be reported instead of failing out of sight.
     """
+    command_for_user = system_remove_command()
+    if command_for_user:
+        return (False,
+                "Tuckbox was installed by your distribution's package "
+                f"manager, so remove it with:  {command_for_user}")
+
     tried: list[str] = []
     for command in _pip_uninstall_attempts():
         try:
