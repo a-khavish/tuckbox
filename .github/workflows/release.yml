@@ -49,6 +49,10 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     container: fedora:latest
+    # The .deb is built and tested on every push; the spec file has never
+    # been through rpmbuild. A bad spec should show up as a failed job,
+    # not hold back a release whose other packages are fine.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - name: Install the build tools
@@ -91,4 +95,6 @@ jobs:
             artifacts/deb/*.deb
             artifacts/rpm/*.rpm
             tuckbox-*.tar.gz
+          # So a missing .rpm is a gap in the release, not a failure.
+          fail_on_unmatched_files: false
           generate_release_notes: true
