@@ -1,0 +1,21 @@
+# Tuckbox has no pip dependencies of its own.
+#
+# What it does need is GTK 4 and PyGObject, and those must come from your
+# distribution rather than pip — the pip build of PyGObject needs a C
+# toolchain and the GObject development headers, and still links against
+# the system GTK in the end.
+#
+#   Debian / Ubuntu   sudo apt install python3-gi gir1.2-gtk-4.0 wl-clipboard
+#   Fedora            sudo dnf install python3-gobject gtk4 wl-clipboard
+#   Arch              sudo pacman -S python-gobject gtk4 wl-clipboard
+#
+# ./install.sh does that for you, then installs this package.
+#
+# Optional: reading .xlsx spreadsheets needs openpyxl. CSV import works
+# without it. Prefer your distribution's package:
+#   python3-openpyxl / python-openpyxl
+# openpyxl>=3.1
+#
+# If you genuinely want PyGObject from pip (inside a venv created with
+# --system-site-packages, say), uncomment the line below:
+# PyGObject>=3.46

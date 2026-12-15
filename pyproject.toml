@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tuckbox"
+version = "1.0.0"
+description = "A searchable library of snippets, emoji, templates and images, one hotkey away"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+# PyGObject and GTK4 come from the system package manager, not pip:
+#   Debian/Ubuntu  python3-gi gir1.2-gtk-4.0
+#   Fedora         python3-gobject gtk4
+#   Arch           python-gobject gtk4
+dependencies = []
+
+[project.scripts]
+tuckbox = "tuckbox.cli:main"
+
+[tool.setuptools]
+packages = ["tuckbox"]
+
+[tool.setuptools.package-data]
+tuckbox = ["style.css"]

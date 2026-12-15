@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=tuckbox
+GenericName=Snippet library
+Comment=Search your snippets, emoji, templates and images
+Exec=tuckbox manage
+Icon=edit-paste
+Terminal=false
+Categories=Utility;TextTools;
+Keywords=snippet;emoji;template;clipboard;expander;
+StartupNotify=true

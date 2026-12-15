@@ -1,0 +1,1172 @@
+/* Tuckbox — dark, steel blue.
+ *
+ * Every colour is stated here rather than inherited, including the ones
+ * GTK uses for focus rings and selections. A distribution theme with its
+ * own accent (Ubuntu's Yaru is orange) would otherwise show through on
+ * anything left unspecified.
+ *
+ * Spacing follows a 4px scale: 4 / 8 / 12 / 16 / 20 / 24.
+ */
+
+@define-color tb_bg            #15181c;
+@define-color tb_surface       #1c2128;
+@define-color tb_raised        #242b33;
+@define-color tb_hover         #2c3540;
+@define-color tb_border        #313b45;
+@define-color tb_border_hi     #44525f;
+@define-color tb_text          #e7ebef;
+@define-color tb_text_dim      #98a4b0;
+@define-color tb_text_faint    #6c7884;
+@define-color tb_accent        #4f8fc7;
+@define-color tb_accent_hi     #6aa8de;
+@define-color tb_accent_lo     #3a6d9b;
+@define-color tb_danger        #c4564f;
+@define-color tb_danger_hi     #dd6f67;
+
+/* ---- GTK's own named colours, so nothing falls back to the system ---- */
+@define-color theme_bg_color            @tb_bg;
+@define-color theme_base_color          @tb_surface;
+@define-color theme_fg_color            @tb_text;
+@define-color theme_text_color          @tb_text;
+@define-color theme_selected_bg_color   @tb_accent;
+@define-color theme_selected_fg_color   #ffffff;
+@define-color theme_unfocused_selected_bg_color @tb_accent_lo;
+@define-color insensitive_bg_color      @tb_bg;
+@define-color insensitive_fg_color      @tb_text_faint;
+@define-color borders                   @tb_border;
+@define-color unfocused_borders         @tb_border;
+@define-color window_bg_color           @tb_bg;
+@define-color window_fg_color           @tb_text;
+@define-color view_bg_color             @tb_surface;
+@define-color view_fg_color             @tb_text;
+@define-color headerbar_bg_color        @tb_raised;
+@define-color headerbar_fg_color        @tb_text;
+@define-color headerbar_border_color    @tb_border;
+@define-color card_bg_color             @tb_raised;
+@define-color popover_bg_color          @tb_raised;
+@define-color popover_fg_color          @tb_text;
+@define-color dialog_bg_color           @tb_raised;
+@define-color dialog_fg_color           @tb_text;
+
+/* These four are what a distro accent would otherwise hijack. */
+@define-color accent_color              @tb_accent_hi;
+@define-color accent_bg_color           @tb_accent;
+@define-color accent_fg_color           #ffffff;
+@define-color focus_border_color        @tb_accent;
+@define-color success_color             #4fb48b;
+@define-color warning_color             #d9a441;
+@define-color error_color               @tb_danger_hi;
+@define-color destructive_color         @tb_danger_hi;
+@define-color destructive_bg_color      @tb_danger;
+
+/* ---------------------------------------------------------------------
+ * Focus rings and selections.
+ *
+ * These carry and the stylesheet is loaded above
+ * GTK_STYLE_PROVIDER_PRIORITY_USER, because a distribution theme or a
+ * ~/.config/gtk-4.0/gtk.css will otherwise repaint them in its own accent.
+ * Ubuntu's Yaru is orange, which is exactly the leak this closes.
+ * ------------------------------------------------------------------- */
+
+*:focus,
+*:focus-visible,
+*:focus-within {
+  outline-color: alpha(@tb_accent_hi, 0.75);
+}
+
+/* Only real controls draw a ring. Setting width/style globally made
+   plain containers paint one around whole field groups. */
+button:focus-visible,
+checkbutton:focus-visible,
+switch:focus-visible,
+row:focus-visible,
+dropdown:focus-visible,
+.filter-chip:focus-visible {
+  outline-width: 2px;
+  outline-offset: 2px;
+  outline-style: solid;
+}
+
+box:focus-visible,
+grid:focus-visible,
+scrolledwindow:focus-visible,
+viewport:focus-visible,
+stack:focus-visible,
+paned:focus-visible {
+  outline-style: none;
+}
+
+/* Text entries draw their own ring, so state every part of it. */
+entry,
+entry > text,
+spinbutton,
+spinbutton > text,
+searchentry,
+.picker-search,
+dropdown > button,
+scrolledwindow.body-frame,
+textview {
+  outline-color: alpha(@tb_accent_hi, 0.75);
+}
+
+entry:focus-within,
+entry:focus,
+entry > text:focus,
+spinbutton:focus-within,
+searchentry:focus-within,
+.picker-search:focus-within,
+dropdown > button:focus-within,
+scrolledwindow.body-frame:focus-within {
+  border-color: @tb_accent;
+  outline-color: alpha(@tb_accent_hi, 0.8);
+}
+
+/* Selected text, in every widget that can hold any. */
+selection,
+*:selected,
+entry selection,
+entry > text selection,
+label selection,
+textview selection,
+textview text selection,
+.body-view selection,
+searchentry selection,
+spinbutton selection {
+  background-color: @tb_accent;
+  color: #ffffff;
+}
+
+/* Keyboard cursor, same blue. */
+entry,
+entry > text,
+textview,
+textview text,
+.body-view,
+searchentry,
+.picker-search {
+  caret-color: @tb_accent_hi;
+  -gtk-secondary-caret-color: @tb_accent_hi;
+}
+
+window,
+.tb-root {
+  background-color: @tb_bg;
+  color: @tb_text;
+}
+
+headerbar {
+  background: linear-gradient(to bottom, @tb_raised, #1f262d);
+  border-bottom: 1px solid @tb_border;
+  color: @tb_text;
+  min-height: 48px;
+  padding: 0 8px;
+}
+
+headerbar entry,
+headerbar button { margin: 6px 2px; }
+
+/* ------------------------------------------------------------ typography */
+
+.page-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: @tb_text;
+  margin-bottom: 4px;
+}
+
+.field-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: @tb_text;
+}
+
+.field-hint {
+  font-size: 0.82rem;
+  color: @tb_text_dim;
+  margin-top: 2px;
+}
+
+/* inline validation under a field */
+.feedback {
+  font-size: 0.82rem;
+  margin-top: 2px;
+  padding: 5px 9px;
+  border-radius: 7px;
+}
+
+.feedback-error {
+  color: @tb_danger_hi;
+  background-color: alpha(@tb_danger, 0.12);
+  border: 1px solid alpha(@tb_danger, 0.35);
+}
+
+.feedback-warn {
+  color: #e0b05a;
+  background-color: alpha(#d9a441, 0.12);
+  border: 1px solid alpha(#d9a441, 0.32);
+}
+
+.feedback-ok {
+  color: #6fc3a0;
+  background-color: alpha(#4fb48b, 0.1);
+  border: 1px solid alpha(#4fb48b, 0.28);
+}
+
+
+.section-head {
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: @tb_accent_hi;
+  margin-top: 20px;
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid alpha(@tb_border, 0.8);
+}
+
+/* ---------------------------------------------------------------- picker */
+
+.tb-picker {
+  background-color: @tb_bg;
+  border: 1px solid @tb_border_hi;
+  border-radius: 14px;
+}
+
+.picker-titlebar {
+  padding: 10px 6px 8px 16px;
+}
+
+.picker-chrome {
+  border-bottom: 1px solid alpha(@tb_border, 0.7);
+}
+
+.picker-brand {
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: @tb_accent_hi;
+}
+
+.picker-version {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: @tb_text_faint;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid alpha(@tb_border, 0.9);
+}
+
+.picker-drag-hint {
+  font-size: 0.75rem;
+  color: @tb_text_faint;
+}
+
+.picker-close {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  margin: 8px 10px 0 0;
+  border-radius: 999px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: @tb_text_dim;
+  font-weight: 700;
+  transition: background-color 140ms ease, color 140ms ease,
+              border-color 140ms ease;
+}
+
+.picker-close:hover {
+  background-color: alpha(@tb_danger, 0.9);
+  border-color: @tb_danger_hi;
+  color: #ffffff;
+}
+
+.picker-search {
+  font-size: 1.1rem;
+  margin: 12px 16px 8px 16px;
+  padding: 10px 14px;
+  min-height: 24px;
+}
+
+/* filter chips under the search box */
+.picker-list {
+  border-top: 1px solid alpha(@tb_border, 0.55);
+}
+
+.filter-bars {
+  /* Three bands stacked above the results — the search box, the types,
+     and what to look in. They need air between them or they read as one
+     crowded block. */
+  padding: 6px 0 14px 0;
+}
+
+.scope-bar {
+  padding: 2px 18px 0 18px;
+}
+
+.scope-caption {
+  margin-right: 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: @tb_text_dim;
+  margin-right: 4px;
+}
+
+button.scope-chip {
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background-image: none;
+  background-color: @tb_raised;
+  border: 1px solid @tb_border;
+  border-radius: 999px;
+  color: @tb_text_dim;
+}
+
+button.scope-chip:hover {
+  border-color: @tb_accent;
+  color: @tb_text;
+}
+
+button.scope-chip:checked {
+  background-color: alpha(@tb_accent, 0.26);
+  border-color: @tb_accent;
+  color: #ffffff;
+}
+
+.filter-bar {
+  padding: 0 18px 2px 18px;
+}
+
+.filter-chip {
+  /* background-image must be cleared or the base button gradient paints
+     over these flat colours. */
+  background-image: none;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 4px 12px;
+  min-height: 0;
+  border-radius: 999px;
+  background-color: alpha(@tb_text_faint, 0.1);
+  border: 1px solid alpha(@tb_border, 0.9);
+  color: @tb_text_dim;
+  transition: background-color 140ms ease, color 140ms ease,
+              border-color 140ms ease;
+}
+
+.filter-chip:hover {
+  background-image: none;
+  box-shadow: none;
+  background-color: alpha(@tb_accent, 0.18);
+  border-color: @tb_accent_lo;
+  color: @tb_text;
+}
+
+.filter-chip:checked {
+  background-image: none;
+  background-color: @tb_accent;
+  border-color: @tb_accent_hi;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.filter-chip:checked:hover {
+  background-image: none;
+  background-color: @tb_accent_hi;
+  border-color: #8cc0ee;
+}
+
+/* ----------------------------------------------------------------- lists */
+
+list,
+.picker-list,
+.tb-list {
+  background-color: transparent;
+  color: @tb_text;
+}
+
+.picker-list { padding: 8px 14px 14px 14px; }
+
+.picker-list > row,
+.tb-list > row {
+  border-radius: 10px;
+  margin: 3px 0;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.picker-list > row:hover,
+.tb-list > row:hover {
+  background-color: alpha(@tb_accent, 0.13);
+  border-color: alpha(@tb_accent, 0.3);
+}
+
+.picker-list > row:selected,
+.tb-list > row:selected {
+  background-color: alpha(@tb_accent, 0.28);
+  border-color: @tb_accent;
+}
+
+.picker-list > row:selected:hover,
+.tb-list > row:selected:hover {
+  background-color: alpha(@tb_accent, 0.36);
+}
+
+.picker-row  { padding: 11px 13px; }
+.manager-row { padding: 10px 13px; }
+
+.row-glyph {
+  font-size: 1.4rem;
+  color: @tb_text_dim;
+}
+
+.row-title {
+  font-weight: 600;
+  color: @tb_text;
+}
+
+.row-sub {
+  font-size: 0.83rem;
+  color: @tb_text_dim;
+}
+
+.row-date {
+  font-size: 0.75rem;
+  color: @tb_text_faint;
+  font-feature-settings: "tnum";
+}
+
+list > row:selected .row-sub,
+list > row:selected .row-date { color: alpha(#ffffff, 0.82); }
+
+/* ----------------------------------------------------------------- chips */
+
+.row-chip {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: alpha(@tb_accent, 0.16);
+  border: 1px solid alpha(@tb_accent, 0.32);
+  color: @tb_accent_hi;
+}
+
+.chip-pack {
+  background-color: alpha(@tb_text_faint, 0.14);
+  border-color: alpha(@tb_text_faint, 0.3);
+  color: @tb_text_dim;
+}
+
+list > row:selected .row-chip {
+  background-color: alpha(#ffffff, 0.22);
+  border-color: alpha(#ffffff, 0.4);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------- sidebar */
+
+.tb-sidebar {
+  background-color: @tb_surface;
+  border-right: 1px solid @tb_border;
+  padding: 10px 12px 14px 12px;
+}
+
+.sidebar-head {
+  padding: 2px 4px 10px 4px;
+}
+
+.sidebar-head-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: @tb_text_dim;
+}
+
+.sidebar-foot {
+  padding: 10px 4px 2px 4px;
+  border-top: 1px solid alpha(@tb_border, 0.6);
+}
+
+button.sidebar-action {
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background-image: none;
+  background-color: alpha(@tb_accent, 0.14);
+  border: 1px solid alpha(@tb_accent, 0.35);
+  color: @tb_text;
+}
+
+button.sidebar-action:hover {
+  background-color: alpha(@tb_accent, 0.3);
+  border-color: @tb_accent;
+}
+
+.sidebar-row { padding: 8px 10px; }
+
+/* Icons are free text, so the box is pinned: whatever is in it, the
+   label and the count after it start at the same place on every row. */
+.sidebar-icon {
+  font-size: 0.95rem;
+  min-width: 26px;
+}
+
+.row-glyph,
+.chip-mark,
+.icon-button-mark {
+  min-width: 26px;
+}
+
+/* An uploaded image stands in for the emoji at the same size. */
+.icon-image {
+  border-radius: 4px;
+}
+
+.icon-button-mark {
+  font-size: 1.05rem;
+}
+
+.chip-mark {
+  font-size: 0.95rem;
+}
+
+/* A caption is not a control: no hover, no selection, no pointer. */
+.tb-list > row.header-row,
+.tb-list > row.header-row:hover,
+.tb-list > row.header-row:selected,
+.tb-list > row.header-row:active {
+  background-color: transparent;
+  border-color: transparent;
+  background-image: none;
+  outline-style: none;
+}
+
+/* Preferences is a different kind of destination from a pile of entries,
+   so it gets its own colour rather than the entry-list blue. */
+.tb-list > row.settings-row:hover {
+  background-color: alpha(#9b86c9, 0.16);
+  border-color: alpha(#9b86c9, 0.42);
+}
+
+.tb-list > row.settings-row:selected {
+  background-color: alpha(#8f78c2, 0.3);
+  border-color: #a692d4;
+}
+
+.tb-list > row.settings-row:selected:hover {
+  background-color: alpha(#8f78c2, 0.38);
+}
+
+.tb-list > row.settings-row:selected label {
+  color: #efeaf8;
+}
+
+.sidebar-header {
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: @tb_text_faint;
+  padding: 18px 10px 6px 10px;
+}
+
+.sidebar-badge {
+  font-size: 0.73rem;
+  color: @tb_text_dim;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: alpha(@tb_text_faint, 0.16);
+}
+
+list > row:selected .sidebar-badge {
+  background-color: alpha(#ffffff, 0.24);
+  color: #ffffff;
+}
+
+/* ---------------------------------------------------------------- panes */
+
+.tb-pane { background-color: @tb_bg; }
+
+.editor {
+  padding: 26px 32px 30px 34px;
+}
+
+.list-toolbar {
+  padding: 14px 18px 14px 18px;
+  border-bottom: 1px solid alpha(@tb_border, 0.5);
+}
+
+/* Breathing room under the toolbar, so a selected row's border does not
+   run into it. */
+.entry-list {
+  padding: 10px 14px 14px 14px;
+}
+
+/* ---------------------------------------------- inputs: hover and focus */
+
+entry,
+.picker-search,
+spinbutton,
+dropdown > button,
+scrolledwindow.body-frame {
+  background-color: @tb_surface;
+  border: 1px solid @tb_border;
+  border-radius: 9px;
+  color: @tb_text;
+  caret-color: @tb_accent_hi;
+  transition: border-color 150ms ease, background-color 150ms ease,
+              box-shadow 150ms ease;
+}
+
+entry { padding: 9px 12px; min-height: 22px; }
+spinbutton { padding: 4px 8px; }
+
+/* hover: the border warms toward steel blue before you even click */
+entry:hover,
+.picker-search:hover,
+spinbutton:hover,
+dropdown > button:hover,
+scrolledwindow.body-frame:hover {
+  border-color: @tb_accent_lo;
+  background-color: @tb_raised;
+}
+
+entry:focus-within,
+.picker-search:focus-within,
+spinbutton:focus-within,
+dropdown > button:focus-within,
+scrolledwindow.body-frame:focus-within {
+  border-color: @tb_accent;
+  background-color: @tb_surface;
+  box-shadow: 0 0 0 3px alpha(@tb_accent, 0.24);
+}
+
+/* GTK draws the entry's text in a child node; keep it transparent so the
+   parent's border and background are what shows. */
+entry > text,
+entry text,
+.picker-search > text {
+  background-color: transparent;
+  color: @tb_text;
+  caret-color: @tb_accent_hi;
+}
+
+entry image,
+.picker-search image { color: @tb_text_faint; }
+
+entry:focus-within image,
+.picker-search:focus-within image { color: @tb_accent_hi; }
+
+entry selection,
+textview selection,
+label selection {
+  background-color: @tb_accent;
+  color: #ffffff;
+}
+
+textview,
+textview text,
+.body-view,
+.body-view text {
+  background-color: transparent;
+  color: @tb_text;
+  caret-color: @tb_accent_hi;
+}
+
+.body-view {
+  padding: 10px;
+  font-size: 0.95rem;
+}
+
+dropdown > button { padding: 8px 12px; }
+
+popover > contents {
+  background-color: @tb_raised;
+  border: 1px solid @tb_border_hi;
+  border-radius: 11px;
+  color: @tb_text;
+  padding: 5px;
+}
+
+popover > contents > list > row:hover {
+  background-color: alpha(@tb_accent, 0.2);
+}
+
+/* -------------------------------------------------------------- buttons */
+
+button {
+  background-image: linear-gradient(to bottom, @tb_raised, #202730);
+  border: 1px solid @tb_border;
+  border-radius: 9px;
+  color: @tb_text;
+  padding: 8px 16px;
+  font-weight: 500;
+  transition: background-image 140ms ease, border-color 140ms ease,
+              color 140ms ease, box-shadow 140ms ease;
+}
+
+button:hover {
+  background-image: linear-gradient(to bottom, @tb_hover, #28313b);
+  border-color: @tb_accent_lo;
+  color: #ffffff;
+  box-shadow: 0 1px 0 alpha(@tb_accent, 0.25);
+}
+
+button:active {
+  background-image: linear-gradient(to bottom, #1c222a, #232b34);
+  border-color: @tb_accent;
+  box-shadow: none;
+}
+
+button:disabled {
+  background-image: none;
+  background-color: @tb_surface;
+  color: @tb_text_faint;
+  border-color: alpha(@tb_border, 0.5);
+  box-shadow: none;
+}
+
+button.suggested-action {
+  background-image: linear-gradient(to bottom, @tb_accent_hi, @tb_accent);
+  border-color: @tb_accent_lo;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+button.suggested-action:hover {
+  background-image: linear-gradient(to bottom, #83bdeb, @tb_accent_hi);
+  border-color: @tb_accent_hi;
+  box-shadow: 0 2px 8px alpha(@tb_accent, 0.4);
+}
+
+button.suggested-action:active {
+  background-image: linear-gradient(to bottom, @tb_accent_lo, #32608a);
+  box-shadow: none;
+}
+
+/* The generic :disabled rule is declared before these, so the accent
+   variants need their own or they keep their gradient while insensitive. */
+button.suggested-action:disabled,
+button.destructive-action:disabled {
+  background-image: none;
+  background-color: @tb_surface;
+  border-color: alpha(@tb_border, 0.6);
+  color: @tb_text_faint;
+  box-shadow: none;
+}
+
+button.destructive-action {
+  background-image: none;
+  background-color: alpha(@tb_danger, 0.16);
+  border-color: alpha(@tb_danger, 0.5);
+  color: @tb_danger_hi;
+  font-weight: 600;
+}
+
+button.destructive-action:hover {
+  background-image: linear-gradient(to bottom, @tb_danger_hi, @tb_danger);
+  border-color: @tb_danger_hi;
+  color: #ffffff;
+  box-shadow: 0 2px 8px alpha(@tb_danger, 0.35);
+}
+
+button.flat-link {
+  background-image: none;
+  background-color: transparent;
+  border-color: transparent;
+  color: @tb_accent_hi;
+  padding: 4px 8px;
+}
+
+button.flat-link:hover {
+  background-color: alpha(@tb_accent, 0.16);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* the small ＋ that adds a type */
+button.icon-square {
+  min-width: 34px;
+  padding: 8px 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------- checks and switches */
+
+checkbutton { padding: 4px 0; }
+checkbutton label { color: @tb_text; padding-left: 4px; }
+
+check {
+  min-width: 18px;
+  min-height: 18px;
+  background-color: @tb_surface;
+  border: 1px solid @tb_border;
+  border-radius: 6px;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+check:hover { border-color: @tb_accent; background-color: @tb_raised; }
+
+check:checked,
+check:indeterminate {
+  background-color: @tb_accent;
+  border-color: @tb_accent_hi;
+  color: #ffffff;
+}
+
+check:checked:hover { background-color: @tb_accent_hi; }
+
+switch {
+  background-color: #39434e;
+  border: 1px solid @tb_border;
+  border-radius: 999px;
+  min-width: 46px;
+  min-height: 26px;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+switch:hover { border-color: @tb_accent_lo; }
+
+switch:checked {
+  background-color: @tb_accent;
+  border-color: @tb_accent_hi;
+}
+
+switch:checked:hover { background-color: @tb_accent_hi; }
+
+switch > slider {
+  background-color: #d5dce3;
+  border-radius: 999px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 2px;
+  transition: background-color 180ms ease;
+}
+
+switch:checked > slider { background-color: #ffffff; }
+
+/* ------------------------------------------------------------- feedback */
+
+.picker-status,
+.manager-status {
+  font-size: 0.8rem;
+  color: @tb_text_dim;
+  padding: 9px 16px;
+  border-top: 1px solid alpha(@tb_border, 0.7);
+  background-color: @tb_surface;
+}
+
+/* What just happened, and how it went. */
+.status-text {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: @tb_text;
+}
+
+.status-mark {
+  font-size: 1.02rem;
+  font-weight: 800;
+  min-width: 16px;
+}
+
+.status-success { color: #63c79b; }
+.status-error   { color: @tb_danger_hi; }
+.status-info    { color: @tb_accent_hi; }
+
+.picker-status.status-success { color: #63c79b; font-weight: 600; }
+.picker-status.status-error   { color: @tb_danger_hi; font-weight: 600; }
+
+.version-badge {
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: @tb_text_faint;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid alpha(@tb_border, 0.9);
+}
+
+.picker-empty {
+  padding: 34px 20px;
+  color: @tb_text_faint;
+}
+
+.shortcut-display {
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 10px 18px;
+  background-image: none;
+  background-color: @tb_surface;
+  border: 1px solid @tb_border_hi;
+  color: @tb_accent_hi;
+}
+
+.shortcut-display:hover {
+  background-image: none;
+  background-color: @tb_raised;
+  border-color: @tb_accent;
+  color: #ffffff;
+}
+
+.shortcut-display.capturing {
+  background-image: none;
+  border-color: @tb_accent_hi;
+  background-color: alpha(@tb_accent, 0.2);
+  color: #ffffff;
+}
+
+.row-menu {
+  padding: 4px;
+  min-width: 210px;
+}
+
+.row-menu-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: @tb_text_faint;
+  padding: 6px 10px 8px 10px;
+}
+
+.row-menu-item {
+  background-image: none;
+  background-color: transparent;
+  border-color: transparent;
+  padding: 8px 12px;
+}
+
+.row-menu-item:hover {
+  background-image: none;
+  background-color: alpha(@tb_accent, 0.22);
+  border-color: alpha(@tb_accent, 0.4);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Text or file, for any type of entry. One control, not two buttons:
+   GTK's .linked joins them, so only the colours are set here. Any
+   outline would be drawn around each half and split the seam, so focus
+   is shown with an inset shadow instead. */
+/* The generic button radius above would round every corner, including
+   the two in the middle, so the halves are squared off by hand here.
+   GTK's own .linked rules live in the theme, which this stylesheet
+   outranks. */
+.mode-switch > button {
+  border-radius: 0;
+  margin: 0;
+}
+
+.mode-switch > button:first-child {
+  border-top-left-radius: 9px;
+  border-bottom-left-radius: 9px;
+}
+
+.mode-switch > button:last-child {
+  border-top-right-radius: 9px;
+  border-bottom-right-radius: 9px;
+}
+
+.mode-switch > button:not(:first-child) {
+  border-left-width: 0;
+}
+
+.mode-switch button {
+  padding: 6px 20px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background-image: none;
+  background-color: @tb_raised;
+  border: 1px solid @tb_border;
+  color: @tb_text_dim;
+  box-shadow: none;
+  text-shadow: none;
+  outline: none;
+  min-height: 0;
+}
+
+.mode-switch button:hover {
+  background-color: alpha(@tb_accent, 0.16);
+  color: @tb_text;
+}
+
+.mode-switch button:checked {
+  background-color: alpha(@tb_accent, 0.3);
+  border-color: @tb_accent;
+  color: #ffffff;
+}
+
+.mode-switch button:checked + button {
+  border-left-color: @tb_accent;
+}
+
+.mode-switch button:focus,
+.mode-switch button:focus-visible,
+.mode-switch button:focus-within {
+  outline: none;
+  box-shadow: inset 0 0 0 1px @tb_accent_hi;
+}
+
+.selection-bar {
+  padding: 14px 18px;
+  background-color: alpha(@tb_accent, 0.12);
+  border-bottom: 1px solid alpha(@tb_accent, 0.3);
+  color: @tb_text;
+}
+
+.selection-bar.danger-strip {
+  background-color: alpha(@tb_danger, 0.12);
+  border-bottom-color: alpha(@tb_danger, 0.4);
+  color: #f0c8c4;
+}
+
+.unsaved-bar {
+  background-color: alpha(#d9a441, 0.12);
+  border: 1px solid alpha(#d9a441, 0.45);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: #ecd3a0;
+}
+
+.overwrite-banner {
+  font-size: 0.86rem;
+  color: #f0c0bb;
+  background-color: alpha(@tb_danger, 0.14);
+  border: 1px solid alpha(@tb_danger, 0.5);
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+
+.danger-zone {
+  border: 1px solid alpha(@tb_danger, 0.3);
+  border-radius: 11px;
+  padding: 16px 18px;
+  background-color: alpha(@tb_danger, 0.06);
+  margin-top: 4px;
+}
+
+/* ----------------------------------------------------------- scrollbars */
+
+scrollbar { background-color: transparent; border: none; margin: 2px; }
+
+scrollbar slider {
+  background-color: alpha(@tb_text_faint, 0.4);
+  border-radius: 999px;
+  min-width: 9px;
+  min-height: 9px;
+  transition: background-color 140ms ease;
+}
+
+scrollbar slider:hover  { background-color: alpha(@tb_accent_hi, 0.75); }
+scrollbar slider:active { background-color: @tb_accent_hi; }
+
+/* A hairline alone makes the columns look stuck together; a wider
+   gutter around it is what actually separates them. */
+paned > separator {
+  background-color: @tb_border;
+  min-width: 1px;
+  background-clip: content-box;
+  border-left: 7px solid @tb_bg;
+  border-right: 7px solid @tb_bg;
+}
+
+tooltip {
+  background-color: @tb_raised;
+  color: @tb_text;
+  border: 1px solid @tb_border_hi;
+  border-radius: 8px;
+}
+
+tooltip label { padding: 2px 4px; }
+
+/* ---------------------------------------------------------------------
+ * Validation states on inputs.
+ *
+ * Last in the file on purpose: these share specificity with the generic
+ * :focus-within rules above, so they have to come after them to win.
+ * ------------------------------------------------------------------- */
+
+entry.field-error,
+entry.field-error:hover {
+  border-color: @tb_danger;
+  background-color: alpha(@tb_danger, 0.07);
+}
+
+entry.field-error:focus-within {
+  border-color: @tb_danger_hi;
+  background-color: alpha(@tb_danger, 0.09);
+  box-shadow: 0 0 0 3px alpha(@tb_danger, 0.26);
+}
+
+entry.field-warn,
+entry.field-warn:hover {
+  border-color: #c8992f;
+  background-color: alpha(#d9a441, 0.06);
+}
+
+entry.field-warn:focus-within {
+  border-color: #e0b05a;
+  background-color: alpha(#d9a441, 0.09);
+  box-shadow: 0 0 0 3px alpha(#d9a441, 0.24);
+}
+
+/* The focus ring sits outside the border, so it needs recolouring too or
+   an invalid field keeps a blue halo around its red edge. */
+entry.field-error,
+entry.field-error:focus,
+entry.field-error:focus-within,
+entry.field-error:focus-visible {
+  outline-color: alpha(@tb_danger_hi, 0.8);
+}
+
+entry.field-warn,
+entry.field-warn:focus,
+entry.field-warn:focus-within,
+entry.field-warn:focus-visible {
+  outline-color: alpha(#e0b05a, 0.8);
+}
+
+/* ---- manual ---------------------------------------------------------- */
+/* Long-form reading, so the measure is narrower than the editor's fields
+   and the line spacing is looser than a form's. */
+.manual .manual-body {
+  color: #c5ccd6;
+  font-size: 13px;
+}
+
+.manual .manual-term {
+  color: #e8edf4;
+  font-size: 13px;
+}
+
+.manual .manual-rows {
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.manual .manual-row {
+  border-left: 2px solid #2b3b4d;
+  padding-left: 12px;
+}
+
+.manual .manual-tip {
+  color: #cfd6e0;
+  font-size: 13px;
+  background: rgba(70, 130, 180, 0.12);
+  border-left: 3px solid #4682b4;
+  border-radius: 4px;
+  padding: 10px 13px;
+}
+
+.manual .section-head {
+  margin-top: 10px;
+}

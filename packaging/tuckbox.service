@@ -1,0 +1,14 @@
+[Unit]
+Description=tuckbox resident picker
+Documentation=man:tuckbox(1)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/tuckbox daemon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
