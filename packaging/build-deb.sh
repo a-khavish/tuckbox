@@ -69,7 +69,7 @@ Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0
 Recommends: wl-clipboard | xclip, python3-openpyxl, libnotify-bin,
  desktop-file-utils
 Suggests: ydotool, wtype, xdotool
-Homepage: https://github.com/a-khavish/tuckbox
+Homepage: https://github.com/khavishauckaloo/tuckbox
 Description: Searchable snippet library with a global hotkey picker
  Tuckbox keeps the short text you retype — signatures, addresses, account
  numbers, commands, emoji, templates and small files — and puts it one key

@@ -91,7 +91,7 @@ setup on Wayland, which the installer handles and explains.
 ### Ubuntu and Debian
 
 Download `tuckbox_1.0.0_all.deb` from the
-[latest release](https://github.com/a-khavish/tuckbox/releases/latest),
+[latest release](https://github.com/khavishauckaloo/tuckbox/releases/latest),
 then:
 
 ```bash
@@ -119,7 +119,7 @@ makepkg -si   # from packaging/PKGBUILD
 You need three commands. Copy them one at a time into a terminal.
 
 ```bash
-git clone https://github.com/a-khavish/tuckbox.git
+git clone https://github.com/khavishauckaloo/tuckbox.git
 cd tuckbox
 ./setup.py
 ```

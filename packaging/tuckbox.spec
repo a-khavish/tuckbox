@@ -4,7 +4,7 @@ Release:        1%{?dist}
 Summary:        Searchable snippet library with a global hotkey picker
 
 License:        MIT
-URL:            https://github.com/a-khavish/tuckbox
+URL:            https://github.com/khavishauckaloo/tuckbox
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 
 BuildArch:      noarch
